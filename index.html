@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AXICHAT — Global Chat Real-Time</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            overflow: hidden;
+            transition: background 0.4s ease, color 0.3s ease;
+        }
+
+        /* ================= PILIHAN TEMA POLOS & GRADASI ================= */
+        body.theme-solid-dark {
+            --bg-main: #121417;
+            --bg-card: #1e2126;
+            --bg-msg-other: #262a30;
+            --bg-msg-me: #2563eb;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: #2f343b;
+            background: var(--bg-main);
+            color: var(--text-main);
+        }
+
+        body.theme-solid-light {
+            --bg-main: #f3f4f6;
+            --bg-card: #ffffff;
+            --bg-msg-other: #e5e7eb;
+            --bg-msg-me: #2563eb;
+            --text-main: #111827;
+            --text-muted: #4b5563;
+            --border-color: #d1d5db;
+            background: var(--bg-main);
+            color: var(--text-main);
+        }
+
+        body.theme-solid-amoled {
+            --bg-main: #000000;
+            --bg-card: #0d0d0d;
+            --bg-msg-other: #1a1a1a;
+            --bg-msg-me: #7c3aed;
+            --text-main: #ffffff;
+            --text-muted: #888888;
+            --border-color: #222222;
+            background: var(--bg-main);
+            color: var(--text-main);
+        }
+
+        body.theme-gradient-ocean {
+            --bg-main: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f766e 100%);
+            --bg-card: rgba(15, 23, 42, 0.85);
+            --bg-msg-other: rgba(30, 41, 59, 0.9);
+            --bg-msg-me: linear-gradient(135deg, #0284c7, #2563eb);
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --border-color: rgba(255, 255, 255, 0.15);
+            background: var(--bg-main);
+            color: var(--text-main);
+        }
+
+        body.theme-gradient-sunset {
+            --bg-main: linear-gradient(135deg, #1f1135 0%, #6b21a8 50%, #be123c 100%);
+            --bg-card: rgba(24, 12, 46, 0.85);
+            --bg-msg-other: rgba(49, 22, 82, 0.9);
+            --bg-msg-me: linear-gradient(135deg, #e11d48, #9333ea);
+            --text-main: #fff1f2;
+            --text-muted: #fbcfe8;
+            --border-color: rgba(255, 255, 255, 0.15);
+            background: var(--bg-main);
+            color: var(--text-main);
+        }
+
+        body.theme-gradient-emerald {
+            --bg-main: linear-gradient(135deg, #022c22 0%, #065f46 50%, #0f172a 100%);
+            --bg-card: rgba(6, 44, 34, 0.85);
+            --bg-msg-other: rgba(17, 66, 53, 0.9);
+            --bg-msg-me: linear-gradient(135deg, #059669, #0d9488);
+            --text-main: #ecfdf5;
+            --text-muted: #a7f3d0;
+            --border-color: rgba(255, 255, 255, 0.15);
+            background: var(--bg-main);
+            color: var(--text-main);
+        }
+
+        .hidden { display: none !important; }
+
+        /* ================= BANNER SERVER MATI ================= */
+        .offline-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #dc2626;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-weight: bold;
+            z-index: 9999;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* ================= AUTH LOGIN & REGISTER ================= */
+        .auth-container {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 35px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            text-align: center;
+        }
+
+        .brand-logo i { font-size: 42px; color: #38bdf8; margin-bottom: 10px; }
+        .brand-logo h1 { font-size: 28px; letter-spacing: 2px; }
+        .brand-logo p { font-size: 13px; color: var(--text-muted); margin-bottom: 25px; }
+
+        .auth-tabs {
+            display: flex;
+            background: rgba(0,0,0,0.25);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 20px;
+        }
+
+        .auth-tabs button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 600;
+            border-radius: 9px;
+            cursor: pointer;
+        }
+
+        .auth-tabs button.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 14px 12px 40px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: rgba(0,0,0,0.2);
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background: #2563eb;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-primary:hover { background: #1d4ed8; }
+        .error-text { color: #f87171; font-size: 13px; margin-bottom: 10px; }
+
+        /* ================= CHAT INTERFACE ================= */
+        .chat-wrapper {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-left, .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-icon {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .badge-global {
+            font-size: 10px;
+            background: #0ea5e9;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 6px;
+            vertical-align: middle;
+        }
+
+        .dot-online {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+        }
+
+        .my-profile-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.08);
+            padding: 5px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .my-profile-chip img {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .role-badge {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 8px;
+            background: #f59e0b;
+            color: #000;
+            font-weight: bold;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .msg-row {
+            display: flex;
+            gap: 10px;
+            max-width: 78%;
+        }
+
+        .msg-row.me {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .msg-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .msg-bubble {
+            background: var(--bg-msg-other);
+            padding: 10px 14px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            word-wrap: break-word;
+        }
+
+        .msg-row.me .msg-bubble {
+            background: var(--bg-msg-me);
+            color: #fff;
+        }
+
+        .msg-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .msg-time {
+            font-size: 10px;
+            opacity: 0.7;
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        /* MEDIA 4K & UNDUH ASLI */
+        .media-preview img, .media-preview video {
+            max-width: 100%;
+            max-height: 320px;
+            border-radius: 10px;
+            margin-top: 6px;
+            display: block;
+        }
+
+        .btn-download-raw {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 6px;
+            padding: 6px 10px;
+            background: rgba(0,0,0,0.35);
+            color: #fff;
+            text-decoration: none;
+            font-size: 12px;
+            border-radius: 8px;
+        }
+
+        .sticker-msg {
+            font-size: 56px;
+            line-height: 1.1;
+        }
+
+        /* INPUT FOOTER */
+        .chat-input-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-tool, .btn-send {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-size: 17px;
+            color: var(--text-main);
+            background: rgba(255,255,255,0.1);
+        }
+
+        .btn-tool.recording {
+            background: #dc2626;
+            color: white;
+            animation: pulse 1s infinite;
+        }
+
+        .btn-send {
+            background: #2563eb;
+            color: white;
+        }
+
+        #message-input {
+            flex: 1;
+            padding: 11px 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: rgba(0,0,0,0.2);
+            color: var(--text-main);
+            outline: none;
+        }
+
+        /* STICKER PICKER */
+        .sticker-picker {
+            position: absolute;
+            bottom: 72px;
+            left: 60px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+
+        .sticker-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            font-size: 28px;
+            cursor: pointer;
+        }
+
+        /* SETTINGS DRAWER & GIFT MODAL */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.65);
+            backdrop-filter: blur(4px);
+            display: flex;
+            z-index: 1000;
+        }
+
+        .settings-drawer {
+            width: 340px;
+            max-width: 90vw;
+            height: 100%;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border-color);
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .btn-close { background: none; border: none; color: var(--text-main); font-size: 20px; cursor: pointer; }
+        .setting-section { margin: 20px 0; padding-bottom: 15px; border-bottom: 1px solid var(--border-color); }
+        .setting-section h4 { margin-bottom: 10px; font-size: 14px; color: #38bdf8; }
+        .sub-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+
+        .profile-edit-box { display: flex; align-items: center; gap: 12px; }
+        .profile-edit-box img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; }
+
+        .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .theme-btn { padding: 8px 4px; border: 1px solid var(--border-color); border-radius: 8px; font-size: 11px; cursor: pointer; color: #fff; font-weight: 600; }
+        .solid-dark { background: #121417; }
+        .solid-light { background: #f3f4f6; color: #111; }
+        .solid-amoled { background: #000; }
+        .grad-ocean { background: linear-gradient(135deg, #1e3a8a, #0f766e); }
+        .grad-sunset { background: linear-gradient(135deg, #6b21a8, #be123c); }
+        .grad-emerald { background: linear-gradient(135deg, #065f46, #0f172a); }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: rgba(0,0,0,0.25);
+            color: var(--text-main);
+        }
+
+        .btn-small { padding: 6px 10px; border-radius: 8px; border: none; background: #0284c7; color: #fff; font-size: 12px; cursor: pointer; margin-top: 5px; }
+        .btn-danger { width: 100%; padding: 10px; border: none; border-radius: 10px; background: #dc2626; color: #fff; font-weight: bold; cursor: pointer; }
+
+        /* HADIAH KEJUTAN ROLE */
+        .gift-card {
+            margin: auto;
+            background: linear-gradient(145deg, #1e1b4b, #312e81);
+            border: 2px solid #f59e0b;
+            padding: 30px;
+            border-radius: 24px;
+            text-align: center;
+            max-width: 380px;
+            color: white;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .gift-icon { font-size: 64px; margin-bottom: 10px; }
+        .gift-role-highlight {
+            font-size: 24px;
+            font-weight: 900;
+            background: #f59e0b;
+            color: #000;
+            padding: 8px 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body class="theme-gradient-ocean">
+
+    <!-- BANNER PERINGATAN SERVER MATI OTOMATIS -->
+    <div id="server-offline-banner" class="offline-banner hidden">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>PERINGATAN: Koneksi ke Server AXICHAT Terputus / Server Mati! Mencoba menyambungkan kembali...</span>
+    </div>
+
+    <!-- HALAMAN AWAL: KHUSUS LOGIN & REGISTER SAJA -->
+    <div id="auth-screen" class="auth-container">
+        <div class="auth-card">
+            <div class="brand-logo">
+                <i class="fa-solid fa-comments"></i>
+                <h1>AXICHAT</h1>
+                <p>Global Chat Tanpa Batas & Resolusi Asli 4K</p>
+            </div>
+
+            <div class="auth-tabs">
+                <button id="tab-login" class="active" onclick="switchAuthTab('login')">Login</button>
+                <button id="tab-register" onclick="switchAuthTab('register')">Register</button>
+            </div>
+
+            <form id="auth-form">
+                <div class="input-group">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" id="auth-username" placeholder="Masukkan Username" required autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="auth-password" placeholder="Masukkan Password" required>
+                </div>
+                <p id="auth-error" class="error-text"></p>
+                <button type="submit" id="auth-submit-btn" class="btn-primary">Masuk ke Global Chat</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- HALAMAN UTAMA: GLOBAL CHAT -->
+    <div id="chat-screen" class="chat-wrapper hidden">
+        <!-- HEADER CHAT -->
+        <header class="chat-header">
+            <div class="header-left">
+                <!-- TOMBOL PENGATURAN DI POJOK KIRI ATAS -->
+                <button class="btn-icon settings-trigger" onclick="toggleSettings(true)" title="Pengaturan & Laporan">
+                    <i class="fa-solid fa-gear"></i>
+                </button>
+                <div class="brand-title">
+                    <h2>AXICHAT <span class="badge-global">GLOBAL</span></h2>
+                    <small id="online-status"><span class="dot-online"></span> <span id="online-count">1</span> Online</small>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="btn-icon" onclick="requestNotifPermission()" title="Aktifkan Notifikasi">
+                    <i class="fa-solid fa-bell"></i>
+                </button>
+                <div class="my-profile-chip" onclick="toggleSettings(true)">
+                    <img id="header-avatar" src="" alt="Avatar">
+                    <span id="header-username">User</span>
+                    <span id="header-role" class="role-badge">Member</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- AREA PESAN GLOBAL -->
+        <main id="chat-messages" class="chat-messages"></main>
+
+        <!-- POPUP PICKER STIKER -->
+        <div id="sticker-picker" class="sticker-picker hidden">
+            <div class="sticker-grid">
+                <span onclick="sendSticker('🔥')">🔥</span>
+                <span onclick="sendSticker('😂')">😂</span>
+                <span onclick="sendSticker('🚀')">🚀</span>
+                <span onclick="sendSticker('👑')">👑</span>
+                <span onclick="sendSticker('❤️')">❤️</span>
+                <span onclick="sendSticker('😎')">😎</span>
+                <span onclick="sendSticker('🎉')">🎉</span>
+                <span onclick="sendSticker('💀')">💀</span>
+                <span onclick="sendSticker('🫡')">🫡</span>
+                <span onclick="sendSticker('✨')">✨</span>
+                <span onclick="sendSticker('🤝')">🤝</span>
+                <span onclick="sendSticker('⚡')">⚡</span>
+            </div>
+        </div>
+
+        <!-- INPUT AREA BAWAH -->
+        <footer class="chat-input-area">
+            <input type="file" id="media-input" class="hidden" onchange="handleMediaUpload(event)">
+            
+            <button class="btn-tool" onclick="document.getElementById('media-input').click()" title="Kirim Foto 4K / Video / File">
+                <i class="fa-solid fa-paperclip"></i>
+            </button>
+            <button class="btn-tool" onclick="toggleStickerPicker()" title="Kirim Stiker">
+                <i class="fa-solid fa-face-smile"></i>
+            </button>
+            <button id="vn-btn" class="btn-tool" onclick="toggleVoiceRecord()" title="Rekam Voice Note (VN)">
+                <i class="fa-solid fa-microphone"></i>
+            </button>
+
+            <input type="text" id="message-input" placeholder="Ketik pesan ke Global Chat..." autocomplete="off">
+            
+            <button class="btn-send" onclick="sendTextMessage()">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </footer>
+    </div>
+
+    <!-- DRAWER PENGATURAN (POJOK KIRI ATAS) -->
+    <div id="settings-modal" class="modal-overlay hidden">
+        <div class="settings-drawer">
+            <div class="drawer-header">
+                <h3><i class="fa-solid fa-sliders"></i> Pengaturan AXICHAT</h3>
+                <button class="btn-close" onclick="toggleSettings(false)"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="drawer-body">
+                <!-- 1. Ganti Foto Profil -->
+                <section class="setting-section">
+                    <h4>Profil Saya</h4>
+                    <div class="profile-edit-box">
+                        <img id="settings-avatar-preview" src="" alt="Avatar">
+                        <div>
+                            <p><strong id="settings-username">Username</strong> <span id="settings-role" class="role-badge">Member</span></p>
+                            <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="uploadNewAvatar(event)">
+                            <button class="btn-small" onclick="document.getElementById('avatar-input').click()">
+                                <i class="fa-solid fa-camera"></i> Ganti Foto Profil
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. Ganti Tampilan Tema (Polos & Gradasi) -->
+                <section class="setting-section">
+                    <h4>Tampilan & Tema Chat</h4>
+                    <p class="sub-label">Tampilan Polos (Solid)</p>
+                    <div class="theme-grid">
+                        <button class="theme-btn solid-dark" onclick="setTheme('theme-solid-dark')">Gelap Polos</button>
+                        <button class="theme-btn solid-light" onclick="setTheme('theme-solid-light')">Terang Polos</button>
+                        <button class="theme-btn solid-amoled" onclick="setTheme('theme-solid-amoled')">AMOLED Hitam</button>
+                    </div>
+
+                    <p class="sub-label" style="margin-top: 10px;">Tampilan Gradasi (Gradient)</p>
+                    <div class="theme-grid">
+                        <button class="theme-btn grad-ocean" onclick="setTheme('theme-gradient-ocean')">Ocean Blue</button>
+                        <button class="theme-btn grad-sunset" onclick="setTheme('theme-gradient-sunset')">Sunset Neon</button>
+                        <button class="theme-btn grad-emerald" onclick="setTheme('theme-gradient-emerald')">Emerald Cyber</button>
+                    </div>
+                </section>
+
+                <!-- 3. Kirim Pemasukan, Saran Fitur, Lapor Bug ke Owner -->
+                <section class="setting-section">
+                    <h4>Hubungi Owner (Bot Telegram)</h4>
+                    <select id="feedback-category" class="form-control">
+                        <option value="Saran Fitur">💡 Saran Fitur Baru</option>
+                        <option value="Lapor Bug">🐞 Lapor Bug / Error</option>
+                        <option value="Pemasukan / Donasi">💰 Info Pemasukan / Dukungan</option>
+                        <option value="Lainnya">📝 Lainnya</option>
+                    </select>
+                    <textarea id="feedback-text" rows="3" class="form-control" placeholder="Tulis pesan Anda langsung ke Telegram Owner..."></textarea>
+                    <button class="btn-primary full-width" onclick="sendFeedbackToOwner()">
+                        <i class="fa-brands fa-telegram"></i> Kirim ke Owner
+                    </button>
+                </section>
+
+                <button class="btn-danger full-width" onclick="logout()">
+                    <i class="fa-solid fa-right-from-bracket"></i> Keluar Akun
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ANIMASI HADIAH KEJUTAN ROLE DARI OWNER -->
+    <div id="gift-modal" class="modal-overlay hidden">
+        <div class="gift-card">
+            <div class="gift-icon">🎁</div>
+            <h2>SELAMAT! HADIAH KEJUTAN!</h2>
+            <p>Owner baru saja memberikan Role Istimewa kepada akun Anda:</p>
+            <div id="gift-role-name" class="gift-role-highlight">OWNER</div>
+            <button class="btn-primary" onclick="closeGiftModal()">Klaim & Lanjutkan Chat</button>
+        </div>
+    </div>
+
+    <!-- SOCKET.IO CLIENT CDN AGAR BISA DI-HOST TERPISAH MAUPUN DI DALAM FOLDER PUBLIC -->
+    <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+    <script>
+        // Jika file index.html ditaruh di folder public/ server Pterodactyl, biarkan kosong "".
+        // Jika index.html ditaruh di hosting terpisah, isi dengan URL server Pterodactyl Anda (contoh: "http://ip-server:25565")
+        const SERVER_URL = "http://alfamarket2.my.id:3757";
+
+        const socket = SERVER_URL ? io(SERVER_URL) : io();
+        let currentUser = JSON.parse(localStorage.getItem('axichat_user')) || null;
+        let authMode = 'login';
+        let isServerOnline = true;
+        let mediaRecorder = null;
+        let audioChunks = [];
+
+        function apiUrl(path) {
+            return SERVER_URL ? `${SERVER_URL}${path}` : path;
+        }
+
+        // Terapkan tema tersimpan
+        const savedTheme = localStorage.getItem('axichat_theme') || 'theme-gradient-ocean';
+        document.body.className = savedTheme;
+
+        // ================= DETEKSI SERVER MATI / HIDUP OTOMATIS =================
+        const offlineBanner = document.getElementById('server-offline-banner');
+
+        socket.on('connect', () => {
+            isServerOnline = true;
+            offlineBanner.classList.add('hidden');
+            if (currentUser) {
+                socket.emit('join_chat', currentUser.username);
+            }
+        });
+
+        socket.on('disconnect', () => {
+            isServerOnline = false;
+            offlineBanner.classList.remove('hidden');
+        });
+
+        setInterval(async () => {
+            try {
+                const res = await fetch(apiUrl('/api/ping'), { cache: 'no-store' });
+                if (res.ok) {
+                    isServerOnline = true;
+                    offlineBanner.classList.add('hidden');
+                } else {
+                    throw new Error('Server error');
+                }
+            } catch {
+                isServerOnline = false;
+                offlineBanner.classList.remove('hidden');
+            }
+        }, 5000);
+
+        function checkServerBeforeAction() {
+            if (!isServerOnline || !socket.connected) {
+                alert('⚠️ PERINGATAN: Server AXICHAT sedang mati atau terputus! Pesan/aksi tidak dapat dikirim saat ini.');
+                return false;
+            }
+            return true;
+        }
+
+        // ================= AUTH LOGIN & REGISTER =================
+        function switchAuthTab(mode) {
+            authMode = mode;
+            document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+            document.getElementById('tab-register').classList.toggle('active', mode === 'register');
+            document.getElementById('auth-submit-btn').innerText = mode === 'login' ? 'Masuk ke Global Chat' : 'Daftar & Masuk Global Chat';
+            document.getElementById('auth-error').innerText = '';
+        }
+
+        document.getElementById('auth-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!checkServerBeforeAction()) return;
+
+            const username = document.getElementById('auth-username').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const errorEl = document.getElementById('auth-error');
+
+            const endpoint = authMode === 'login' ? '/api/login' : '/api/register';
+            try {
+                const res = await fetch(apiUrl(endpoint), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+
+                if (!data.success) {
+                    errorEl.innerText = data.message;
+                    return;
+                }
+
+                currentUser = data.user;
+                localStorage.setItem('axichat_user', JSON.stringify(currentUser));
+                enterGlobalChat();
+            } catch {
+                errorEl.innerText = 'Gagal terhubung ke server. Pastikan server aktif!';
+            }
+        });
+
+        function enterGlobalChat() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('chat-screen').classList.remove('hidden');
+            updateProfileUI();
+            socket.emit('join_chat', currentUser.username);
+            requestNotifPermission();
+        }
+
+        function updateProfileUI() {
+            if (!currentUser) return;
+            const avatarSrc = currentUser.avatar.startsWith('http') ? currentUser.avatar : apiUrl(currentUser.avatar);
+            document.getElementById('header-avatar').src = avatarSrc;
+            document.getElementById('header-username').innerText = currentUser.username;
+            document.getElementById('header-role').innerText = currentUser.role;
+
+            document.getElementById('settings-avatar-preview').src = avatarSrc;
+            document.getElementById('settings-username').innerText = currentUser.username;
+            document.getElementById('settings-role').innerText = currentUser.role;
+        }
+
+        if (currentUser) {
+            enterGlobalChat();
+        }
+
+        function logout() {
+            localStorage.removeItem('axichat_user');
+            location.reload();
+        }
+
+        // ================= NOTIFIKASI BROWSER =================
+        function requestNotifPermission() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+        }
+
+        function showBrowserNotification(sender, text) {
+            if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
+                new Notification(`AXICHAT - ${sender}`, {
+                    body: text
+                });
+            }
+        }
+
+        // ================= SOCKET EVENTS & RENDER PESAN =================
+        socket.on('init_data', (data) => {
+            currentUser = data.user;
+            localStorage.setItem('axichat_user', JSON.stringify(currentUser));
+            updateProfileUI();
+
+            const container = document.getElementById('chat-messages');
+            container.innerHTML = '';
+            data.messages.forEach(renderMessage);
+            scrollToBottom();
+        });
+
+        socket.on('new_message', (msg) => {
+            renderMessage(msg);
+            scrollToBottom();
+            if (msg.username !== currentUser?.username) {
+                showBrowserNotification(msg.username, msg.type === 'text' ? msg.content : `Mengirim ${msg.type}`);
+            }
+        });
+
+        socket.on('online_count', (count) => {
+            document.getElementById('online-count').innerText = count;
+        });
+
+        socket.on('chat_cleared', () => {
+            document.getElementById('chat-messages').innerHTML = '';
+        });
+
+        socket.on('system_alert', (text) => alert(text));
+
+        socket.on('force_logout_user', (targetUsername) => {
+            if (currentUser && currentUser.username.toLowerCase() === targetUsername.toLowerCase()) {
+                alert('Akun Anda telah diblokir oleh Owner.');
+                logout();
+            }
+        });
+
+        socket.on('role_gift', (data) => {
+            if (currentUser && currentUser.username.toLowerCase() === data.username.toLowerCase()) {
+                currentUser.role = data.newRole;
+                localStorage.setItem('axichat_user', JSON.stringify(currentUser));
+                updateProfileUI();
+
+                document.getElementById('gift-role-name').innerText = data.newRole;
+                document.getElementById('gift-modal').classList.remove('hidden');
+            }
+        });
+
+        socket.on('user_updated', (updated) => {
+            if (currentUser && currentUser.username.toLowerCase() === updated.username.toLowerCase()) {
+                currentUser.avatar = updated.avatar;
+                currentUser.role = updated.role;
+                localStorage.setItem('axichat_user', JSON.stringify(currentUser));
+                updateProfileUI();
+            }
+        });
+
+        function closeGiftModal() {
+            document.getElementById('gift-modal').classList.add('hidden');
+        }
+
+        function renderMessage(msg) {
+            const container = document.getElementById('chat-messages');
+            const isMe = currentUser && msg.username.toLowerCase() === currentUser.username.toLowerCase();
+            const fullAvatar = msg.avatar.startsWith('http') ? msg.avatar : apiUrl(msg.avatar);
+            const fullFileUrl = msg.fileUrl ? (msg.fileUrl.startsWith('http') ? msg.fileUrl : apiUrl(msg.fileUrl)) : '';
+
+            const row = document.createElement('div');
+            row.className = `msg-row ${isMe ? 'me' : ''}`;
+
+            let bodyHtml = '';
+            if (msg.type === 'text') {
+                bodyHtml = `<p>${escapeHtml(msg.content)}</p>`;
+            } else if (msg.type === 'sticker') {
+                bodyHtml = `<div class="sticker-msg">${msg.content}</div>`;
+            } else if (msg.type === 'image') {
+                bodyHtml = `
+                    <div class="media-preview">
+                        <img src="${fullFileUrl}" alt="Foto 4K">
+                        <a href="${fullFileUrl}" download="${msg.fileName || 'AXICHAT-4K.jpg'}" class="btn-download-raw">
+                            <i class="fa-solid fa-download"></i> Unduh Kualitas Asli (${formatBytes(msg.fileSize)})
+                        </a>
+                    </div>`;
+            } else if (msg.type === 'video') {
+                bodyHtml = `
+                    <div class="media-preview">
+                        <video src="${fullFileUrl}" controls></video>
+                        <a href="${fullFileUrl}" download="${msg.fileName || 'AXICHAT-Video.mp4'}" class="btn-download-raw">
+                            <i class="fa-solid fa-download"></i> Unduh Video Asli (${formatBytes(msg.fileSize)})
+                        </a>
+                    </div>`;
+            } else if (msg.type === 'audio') {
+                bodyHtml = `
+                    <div class="media-preview">
+                        <audio src="${fullFileUrl}" controls></audio>
+                    </div>`;
+            } else {
+                bodyHtml = `
+                    <div class="media-preview">
+                        <p><i class="fa-solid fa-file"></i> ${escapeHtml(msg.fileName || 'Dokumen')}</p>
+                        <a href="${fullFileUrl}" download="${msg.fileName}" class="btn-download-raw">
+                            <i class="fa-solid fa-download"></i> Unduh File (${formatBytes(msg.fileSize)})
+                        </a>
+                    </div>`;
+            }
+
+            row.innerHTML = `
+                <img class="msg-avatar" src="${fullAvatar}" alt="Avatar">
+                <div class="msg-bubble">
+                    <div class="msg-meta">
+                        <span>${escapeHtml(msg.username)}</span>
+                        <span class="role-badge">${escapeHtml(msg.role)}</span>
+                    </div>
+                    ${bodyHtml}
+                    <div class="msg-time">${msg.timestamp}</div>
+                </div>
+            `;
+            container.appendChild(row);
+        }
+
+        // ================= KIRIM PESAN, STIKER, MEDIA 4K, & VOICE NOTE =================
+        document.getElementById('message-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendTextMessage();
+        });
+
+        function sendTextMessage() {
+            if (!checkServerBeforeAction()) return;
+            const input = document.getElementById('message-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            socket.emit('send_message', { type: 'text', content: text });
+            input.value = '';
+        }
+
+        function toggleStickerPicker() {
+            document.getElementById('sticker-picker').classList.toggle('hidden');
+        }
+
+        function sendSticker(emoji) {
+            if (!checkServerBeforeAction()) return;
+            socket.emit('send_message', { type: 'sticker', content: emoji });
+            document.getElementById('sticker-picker').classList.add('hidden');
+        }
+
+        async function handleMediaUpload(event) {
+            if (!checkServerBeforeAction()) return;
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const res = await fetch(apiUrl('/api/upload'), { method: 'POST', body: formData });
+                const data = await res.json();
+                if (!data.success) return alert('Gagal mengunggah file.');
+
+                let msgType = 'file';
+                if (file.type.startsWith('image/')) msgType = 'image';
+                else if (file.type.startsWith('video/')) msgType = 'video';
+                else if (file.type.startsWith('audio/')) msgType = 'audio';
+
+                socket.emit('send_message', {
+                    type: msgType,
+                    fileUrl: data.url,
+                    fileName: data.originalName,
+                    fileSize: data.size
+                });
+            } catch {
+                alert('⚠️ Gagal mengirim media karena server mati atau file terlalu besar!');
+            }
+            event.target.value = '';
+        }
+
+        async function toggleVoiceRecord() {
+            if (!checkServerBeforeAction()) return;
+            const btn = document.getElementById('vn-btn');
+
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+                btn.classList.remove('recording');
+                return;
+            }
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
+                mediaRecorder.onstop = async () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    const formData = new FormData();
+                    formData.append('file', audioBlob, `VN-${Date.now()}.webm`);
+
+                    const res = await fetch(apiUrl('/api/upload'), { method: 'POST', body: formData });
+                    const data = await res.json();
+                    if (data.success) {
+                        socket.emit('send_message', {
+                            type: 'audio',
+                            fileUrl: data.url,
+                            fileName: 'Voice Note',
+                            fileSize: data.size
+                        });
+                    }
+                    stream.getTracks().forEach(track => track.stop());
+                };
+
+                mediaRecorder.start();
+                btn.classList.add('recording');
+            } catch {
+                alert('Izin mikrofon ditolak atau perangkat tidak mendukung perekaman suara.');
+            }
+        }
+
+        // ================= PENGATURAN PROFIL, TEMA, & LAPORAN TELEGRAM =================
+        function toggleSettings(open) {
+            document.getElementById('settings-modal').classList.toggle('hidden', !open);
+        }
+
+        function setTheme(themeClass) {
+            document.body.className = themeClass;
+            localStorage.setItem('axichat_theme', themeClass);
+        }
+
+        async function uploadNewAvatar(event) {
+            if (!checkServerBeforeAction()) return;
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('avatar', file);
+            formData.append('username', currentUser.username);
+
+            const res = await fetch(apiUrl('/api/profile/avatar'), { method: 'POST', body: formData });
+            const data = await res.json();
+            if (data.success) {
+                currentUser.avatar = data.avatar;
+                localStorage.setItem('axichat_user', JSON.stringify(currentUser));
+                updateProfileUI();
+                alert('✅ Foto profil berhasil diperbarui!');
+            }
+        }
+
+        async function sendFeedbackToOwner() {
+            if (!checkServerBeforeAction()) return;
+            const category = document.getElementById('feedback-category').value;
+            const message = document.getElementById('feedback-text').value.trim();
+            if (!message) return alert('Silakan isi pesan terlebih dahulu.');
+
+            const res = await fetch(apiUrl('/api/feedback'), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: currentUser.username,
+                    category,
+                    message
+                })
+            });
+            const data = await res.json();
+            if (data.success) {
+                alert('✅ Pesan Anda telah diteruskan ke Bot Telegram Owner!');
+                document.getElementById('feedback-text').value = '';
+            }
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('chat-messages');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        function formatBytes(bytes) {
+            if (!bytes) return '0 B';
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(1024));
+            return (bytes / Math.pow(1024, i)).toFixed(1) + ' ' + sizes[i];
+        }
+    </script>
+</body>
+</html>
